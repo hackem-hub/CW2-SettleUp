@@ -1,0 +1,25 @@
+.menu-bar-row {
+    
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+}
+
+.heading {
+    color: Green;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.heading-right {
+    display:flex;
+    gap: 12px;
+}
+
+/* #right {
+    flex: 1;
+} */
+
+
+
