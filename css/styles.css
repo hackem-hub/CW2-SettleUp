@@ -1,0 +1,37 @@
+.menu-bar-row {
+    
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+
+}
+
+.heading {
+    color: Green;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.heading-right {
+    display:flex;
+    gap: 12px;
+}
+
+/* #right {
+    flex: 1;
+} */
+
+
+.settleup-glass {
+  background: rgba(25, 135, 84, 0.72); /* translucent Bootstrap green */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); /* Safari support */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 4px 16px rgba(20, 80, 50, 0.15);
+}
+
+.settleup-glass .navbar-brand {
+  color: white;
+}
+
+
