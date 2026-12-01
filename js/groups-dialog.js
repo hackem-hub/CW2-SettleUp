@@ -8,7 +8,11 @@ function loadGroups() {
 
 function saveGroups(groups) {
   localStorage.setItem(storageKey, JSON.stringify(groups));
+  window.dispatchEvent(new Event("settleupDataChanged"));
+
 }
+
+// refresh every time there is change in group name 
 
 function refreshGroupOptions() {
   const groupSelect = document.getElementById("expenseGroup");
