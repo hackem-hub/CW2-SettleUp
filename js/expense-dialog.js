@@ -103,7 +103,7 @@ function renderExpenses() {
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.className = "btn btn-outline-danger btn-sm";
-    deleteButton.textContent = "Delete";
+    deleteButton.textContent = "Settled";
 
     deleteButton.addEventListener("click", function () {
       const expenses = getExpenses();
@@ -219,11 +219,20 @@ expenseForm.addEventListener("submit", function (event) {
     groupName: group.name,
     totalPence: totalPence,
     paidBy: paidBy,
-    settlements: settlements
+    settlements: settlements,
+    createdAt: new Date().toISOString()
   });
 
   localStorage.setItem(expenseStorageKey, JSON.stringify(expenses));
   renderExpenses();
+  window.dispatchEvent(new CustomEvent("settleupNotification", {
+    detail: {
+      message: 'Expense added: "' +
+        document.getElementById("expenseName").value.trim() +
+        '" in "' + group.name + '"'
+    }
+  }));
+  window.dispatchEvent(new Event("settleupDataChanged"));
 
   expenseForm.reset();
   payerRows.replaceChildren();

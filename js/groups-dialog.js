@@ -120,6 +120,9 @@ groupForm.addEventListener("submit", function (event) {
   });
 
   saveGroups(groups);
+  window.dispatchEvent(new CustomEvent("settleupNotification", {
+    detail: { message: 'Group created: "' + name + '"' }
+  }));
   renderGroups();
   groupForm.reset();
 
