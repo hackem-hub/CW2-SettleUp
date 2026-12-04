@@ -34,4 +34,371 @@
   color: white;
 }
 
+.dashboard-header {
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+  padding: 0.75rem 1.25rem;
+  background:
+    radial-gradient(ellipse at 82% -40%, rgba(84, 191, 145, 0.28), transparent 48%),
+    linear-gradient(112deg, #123c35 0%, #145344 54%, #17664e 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 26px rgba(15, 54, 43, 0.18);
+}
+
+.dashboard-header-inner {
+  min-height: 3.5rem;
+}
+
+.dashboard-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: #fff;
+}
+
+.dashboard-brand:hover,
+.dashboard-brand:focus {
+  color: #fff;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.27);
+  border-radius: 0.9rem;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+  color: #c3f2d5;
+  font-size: 1.45rem;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.brand-copy,
+.profile-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.brand-name {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand-tagline {
+  margin-top: 0.2rem;
+  color: rgba(235, 250, 242, 0.68);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+}
+
+.header-actions {
+  gap: 0.75rem;
+}
+
+.header-add-expense,
+.header-notifications,
+.header-profile-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.65rem;
+  border-radius: 0.8rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+
+.header-add-expense {
+  padding: 0.55rem 1rem;
+  border: 1px solid #b9efd0;
+  background: linear-gradient(135deg, #c8f4d8, #9ce4ba);
+  color: #124434;
+  box-shadow: 0 4px 12px rgba(4, 30, 21, 0.15);
+}
+
+.header-add-expense:hover {
+  border-color: #d7f8e3;
+  background: #d7f8e3;
+  color: #0c3628;
+  transform: translateY(-1px);
+}
+
+.header-plus {
+  display: grid;
+  width: 1.3rem;
+  height: 1.3rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(18, 68, 52, 0.1);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.header-notifications,
+.header-profile-button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.notifications-wrapper {
+  position: relative;
+}
+
+.header-notifications {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.4rem;
+  display: grid;
+  min-width: 1.2rem;
+  height: 1.2rem;
+  place-items: center;
+  padding: 0 0.25rem;
+  border: 2px solid #164d3f;
+  border-radius: 999px;
+  background: #e85a65;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notification-badge[hidden] {
+  display: none;
+}
+
+.notifications-panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  right: -5rem;
+  z-index: 1030;
+  width: min(22rem, calc(100vw - 1.5rem));
+  overflow: hidden;
+  border: 1px solid #e4ece8;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 16px 42px rgba(16, 54, 43, 0.2);
+  color: #25352f;
+}
+
+.notifications-panel[hidden] {
+  display: none;
+}
+
+.notifications-panel-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border-bottom: 1px solid #edf1ef;
+}
+
+.notifications-panel-heading h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.notifications-panel-heading span,
+.notification-time {
+  color: #77877f;
+  font-size: 0.73rem;
+}
+
+.notifications-list {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.notification-item {
+  position: relative;
+  padding: 0.9rem 1.1rem 0.85rem 1.35rem;
+  border-bottom: 1px solid #f0f3f1;
+}
+
+.notification-item:last-child {
+  border-bottom: 0;
+}
+
+.notification-item.notification-unread {
+  background: #f3fbf6;
+}
+
+.notification-item.notification-unread::before {
+  position: absolute;
+  top: 1.1rem;
+  left: 0.7rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #27a978;
+  content: "";
+}
+
+.notification-message {
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.notification-time {
+  display: block;
+}
+
+.notifications-empty {
+  margin: 0;
+  padding: 1.2rem;
+  color: #77877f;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.header-notifications:hover,
+.header-profile-button:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.header-notifications svg,
+.profile-avatar svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.header-divider {
+  width: 1px;
+  height: 1.8rem;
+  margin: 0 0.15rem;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.header-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.45rem 0.25rem 0.25rem;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #d1f3df;
+}
+
+.profile-label {
+  margin-bottom: 0.15rem;
+  color: rgba(235, 250, 242, 0.62);
+  font-size: 0.68rem;
+}
+
+.profile-name {
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.dashboard-header button:focus-visible,
+.dashboard-brand:focus-visible {
+  outline: 3px solid #d5f5e1;
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  .dashboard-header {
+    padding-right: 0.85rem;
+    padding-left: 0.85rem;
+  }
+
+  .header-actions {
+    gap: 0.45rem;
+  }
+
+  .brand-tagline,
+  .header-notifications > span:not(.notification-badge),
+  .profile-label,
+  .header-divider {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-header {
+    padding: 0.6rem;
+  }
+
+  .dashboard-header-inner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-brand {
+    gap: 0.45rem;
+    padding-top: 0.2rem;
+  }
+
+  .brand-mark {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.75rem;
+    font-size: 1.2rem;
+  }
+
+  .brand-name {
+    font-size: 1rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    margin-left: 0 !important;
+  }
+
+  .header-add-expense,
+  .header-notifications,
+  .header-profile-button {
+    min-height: 2.35rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.78rem;
+  }
+
+  .profile-avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .notifications-panel {
+    position: fixed;
+    top: 5.5rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+  }
+}
 

@@ -23,6 +23,7 @@ document.getElementById("profileForm").addEventListener("submit", function (even
 
   localStorage.setItem(profileKey, name);
   currentUserName.textContent = name;
+  window.dispatchEvent(new Event("settleupDataChanged"));
   bootstrap.Modal.getOrCreateInstance(profileModal).hide();
 });
 
