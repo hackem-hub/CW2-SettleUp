@@ -21,6 +21,240 @@ function getRemainingSettlementPence(settlement) {
   );
 }
 
+function formatExpenseMoney(amountPence) {
+  return "£" + (Number(amountPence) / 100).toFixed(2);
+}
+
+function formatExpenseDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB");
+}
+
+function getExpenseStatus(expense) {
+  const settlements = Array.isArray(expense.settlements)
+    ? expense.settlements
+    : [];
+  const outstandingSettlements = settlements.filter(function (settlement) {
+    return getRemainingSettlementPence(settlement) > 0;
+  });
+
+  if (expense.settled) return "Settled";
+  if (outstandingSettlements.length) return "Outstanding";
+  if (settlements.length) return "Covered by cover-up";
+  return "No balance due";
+}
+
+function refreshExpenseExportGroups() {
+  const selector = document.getElementById("expenseExportGroup");
+  if (!selector) return;
+
+  const selectedGroup = selector.value;
+  const groupNames = new Set(
+    getExpenses().map(function (expense) {
+      return expense.groupName;
+    }).filter(Boolean)
+  );
+  getGroups().forEach(function (group) {
+    if (group.name) groupNames.add(group.name);
+  });
+
+  selector.replaceChildren(new Option("All expenses", ""));
+  const sortedGroupNames = Array.from(groupNames).sort(function (first, second) {
+    return first.localeCompare(second);
+  });
+  sortedGroupNames.forEach(function (name) {
+    selector.add(new Option(name, name));
+  });
+
+  if (groupNames.has(selectedGroup)) selector.value = selectedGroup;
+}
+
+function getExpenseExportFilename(scope) {
+  const groupPart = scope
+    ? "-" + scope.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+    : "";
+  return "settleup-expenses" + groupPart + "-" +
+    new Date().toISOString().slice(0, 10) + ".pdf";
+}
+
+function buildExpenseVoucherElement(scope) {
+  const allExpenses = getExpenses();
+  const expenses = scope
+    ? allExpenses.filter(function (expense) {
+        return expense.groupName === scope;
+      })
+    : allExpenses;
+  const totalPence = expenses.reduce(function (total, expense) {
+    return total + (Number(expense.totalPence) || 0);
+  }, 0);
+
+  const voucher = document.createElement("div");
+  voucher.className = "settleup-voucher-export";
+  voucher.style.cssText =
+    "position:fixed;left:-10000px;top:0;width:900px;padding:36px;" +
+    "background:#fff;color:#24352b;font-family:Arial,sans-serif;";
+
+  const brand = document.createElement("header");
+  brand.style.cssText =
+    "display:flex;justify-content:space-between;align-items:flex-start;" +
+    "border-bottom:2px solid #27865c;padding-bottom:18px;";
+  brand.innerHTML =
+    "<div><h1 style=\"font-size:28px;margin:0;color:#14543d\">SettleUp</h1>" +
+    "<p style=\"margin:5px 0 0;color:#718078\">" +
+    escapeHtml(scope ? scope + " expense voucher" : "Expense voucher") +
+    "</p></div>" +
+    "<div style=\"text-align:right\"><span style=\"display:block;font-size:12px;" +
+    "text-transform:uppercase;letter-spacing:.08em;color:#718078\">Total expenses</span>" +
+    "<strong style=\"font-size:24px;color:#14543d\">" +
+    escapeHtml(formatExpenseMoney(totalPence)) + "</strong></div>";
+  voucher.appendChild(brand);
+
+  if (expenses.length === 0) {
+    const empty = document.createElement("p");
+    empty.style.marginTop = "18px";
+    empty.textContent = scope
+      ? "No expenses found for " + scope + "."
+      : "No expenses recorded.";
+    voucher.appendChild(empty);
+  }
+
+  expenses.forEach(function (expense, index) {
+    const paidBy = (Array.isArray(expense.paidBy) ? expense.paidBy : [])
+      .map(function (payment) {
+        return "<tr>" +
+          "<td>" + escapeHtml(payment.member) + "</td>" +
+          "<td class=\"amount\">" + escapeHtml(formatExpenseMoney(payment.amountPence)) + "</td>" +
+          "</tr>";
+      })
+      .join("") || "<tr><td colspan=\"2\">No payer details</td></tr>";
+
+    const shares = (Array.isArray(expense.shares) ? expense.shares : [])
+      .map(function (share) {
+        return "<tr>" +
+          "<td>" + escapeHtml(share.member) + "</td>" +
+          "<td class=\"amount\">" + escapeHtml(formatExpenseMoney(share.amountPence)) + "</td>" +
+          "</tr>";
+      })
+      .join("") || "<tr><td colspan=\"2\">No share details</td></tr>";
+
+    const settlements = (Array.isArray(expense.settlements)
+      ? expense.settlements
+      : [])
+      .map(function (settlement) {
+        const remainingPence = getRemainingSettlementPence(settlement);
+        const coveredPence = Number(settlement.coveredPence) || 0;
+        let text = settlement.from + " owes " + settlement.to + " " +
+          formatExpenseMoney(remainingPence);
+        if (coveredPence > 0) {
+          text += " (" + formatExpenseMoney(coveredPence) + " covered)";
+        }
+        return "<li>" + escapeHtml(text) + "</li>";
+      })
+      .join("") || "<li>Everyone paid their equal share.</li>";
+
+    const section = document.createElement("section");
+    section.style.cssText =
+      "border:1px solid #dde7e1;border-radius:8px;margin-top:18px;padding:18px;";
+    section.innerHTML =
+      "<div style=\"display:flex;justify-content:space-between;gap:20px\">" +
+        "<div><span style=\"font-size:11px;text-transform:uppercase;color:#388260;font-weight:bold\">" +
+        "Expense " + (index + 1) + "</span><h2 style=\"margin:4px 0 0;font-size:18px\">" +
+        escapeHtml(expense.description || "Untitled expense") + "</h2></div>" +
+        "<strong style=\"font-size:18px;white-space:nowrap\">" +
+        escapeHtml(formatExpenseMoney(expense.totalPence)) + "</strong></div>" +
+      "<dl style=\"display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" +
+        "margin:14px 0;padding:12px 0;border-top:1px solid #edf2ef;" +
+        "border-bottom:1px solid #edf2ef\"><div><dt>Group</dt><dd>" +
+        escapeHtml(expense.groupName || "-") + "</dd></div>" +
+        "<div><dt>Date</dt><dd>" +
+        escapeHtml(formatExpenseDate(expense.createdAt) || "-") + "</dd></div>" +
+        "<div><dt>Status</dt><dd>" +
+        escapeHtml(getExpenseStatus(expense)) + "</dd></div></dl>" +
+      "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:18px\">" +
+        "<div><h3 style=\"font-size:13px;margin:0 0 7px\">Paid by</h3>" +
+        "<table style=\"width:100%;border-collapse:collapse;font-size:13px\">" +
+        paidBy + "</table></div>" +
+        "<div><h3 style=\"font-size:13px;margin:0 0 7px\">Equal shares</h3>" +
+        "<table style=\"width:100%;border-collapse:collapse;font-size:13px\">" +
+        shares + "</table></div></div>" +
+      "<div style=\"margin-top:12px\"><h3 style=\"font-size:13px;margin:0 0 7px\">" +
+        "Settlement breakdown</h3><ul style=\"margin:6px 0 0;padding-left:18px;" +
+        "font-size:13px\">" + settlements + "</ul></div>";
+    voucher.appendChild(section);
+  });
+
+  const footer = document.createElement("footer");
+  footer.style.cssText = "margin-top:18px;color:#718078;font-size:12px;";
+  footer.textContent = "Generated " + new Date().toLocaleString("en-GB");
+  voucher.appendChild(footer);
+
+  document.body.appendChild(voucher);
+  return voucher;
+}
+
+async function renderExpenseVoucher(scope) {
+  if (!window.html2canvas) {
+    window.alert("Image export is unavailable. Check your internet connection.");
+    return null;
+  }
+
+  const voucher = buildExpenseVoucherElement(scope);
+  try {
+    return await window.html2canvas(voucher, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      scrollX: 0,
+      scrollY: 0
+    });
+  } finally {
+    voucher.remove();
+  }
+}
+
+async function downloadExpensePdf(scope) {
+  const canvas = await renderExpenseVoucher(scope);
+  if (!canvas) return;
+
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    window.alert("PDF export is unavailable. Check your internet connection.");
+    return;
+  }
+
+  const pdf = new window.jspdf.jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4"
+  });
+  const pageWidth = pdf.internal.pageSize.getWidth();
+  const pageHeight = pdf.internal.pageSize.getHeight();
+  const margin = 8;
+  const imageWidth = pageWidth - (margin * 2);
+  const imageHeight = (canvas.height * imageWidth) / canvas.width;
+  let remainingHeight = imageHeight;
+  let position = margin;
+  const image = canvas.toDataURL("image/jpeg", 0.95);
+
+  pdf.addImage(image, "JPEG", margin, position, imageWidth, imageHeight);
+  remainingHeight -= pageHeight - (margin * 2);
+  while (remainingHeight > 0) {
+    position = margin - (imageHeight - remainingHeight);
+    pdf.addPage();
+    pdf.addImage(image, "JPEG", margin, position, imageWidth, imageHeight);
+    remainingHeight -= pageHeight - (margin * 2);
+  }
+
+  pdf.save(getExpenseExportFilename(scope));
+}
+
+function escapeHtml(value) {
+  const element = document.createElement("div");
+  element.textContent = value == null ? "" : String(value);
+  return element.innerHTML;
+}
+
 function getSelectedGroup() {
   return getGroups().find(function (group) {
     return group.name === groupSelect.value;
@@ -299,6 +533,9 @@ groupSelect.addEventListener("change", function () {
 });
 
 document.getElementById("addPayerRow").addEventListener("click", addPayerRow);
+document.getElementById("downloadExpensesButton").addEventListener("click", function () {
+  downloadExpensePdf(document.getElementById("expenseExportGroup").value);
+});
 
 expenseForm.addEventListener("submit", function (event) {
   event.preventDefault();
@@ -427,3 +664,10 @@ expenseForm.addEventListener("submit", function (event) {
 });
 
 renderExpenses();
+refreshExpenseExportGroups();
+window.addEventListener("settleupDataChanged", refreshExpenseExportGroups);
+window.addEventListener("storage", function (event) {
+  if (!event.key || event.key === expenseStorageKey || event.key === "settleupGroups") {
+    refreshExpenseExportGroups();
+  }
+});
