@@ -34,7 +34,11 @@
 
   function renderNotifications() {
     const notifications = getNotifications();
-    const unreadCount = notifications.filter(function (notification) {
+    const currentUser = localStorage.getItem("settleupCurrentUser") || "";
+    const visibleNotifications = notifications.filter(function (notification) {
+      return !notification.recipient || notification.recipient === currentUser;
+    });
+    const unreadCount = visibleNotifications.filter(function (notification) {
       return !notification.read;
     }).length;
 
@@ -47,7 +51,7 @@
 
     list.replaceChildren();
 
-    const recentNotifications = notifications.slice(0, 12);
+    const recentNotifications = visibleNotifications.slice(0, 12);
     if (recentNotifications.length === 0) {
       const empty = document.createElement("p");
       empty.className = "notifications-empty";
@@ -88,8 +92,11 @@
       return;
     }
 
+    const currentUser = localStorage.getItem("settleupCurrentUser") || "";
     const notifications = getNotifications().map(function (notification) {
-      return Object.assign({}, notification, { read: true });
+      return !notification.recipient || notification.recipient === currentUser
+        ? Object.assign({}, notification, { read: true })
+        : notification;
     });
     saveNotifications(notifications);
     renderNotifications();
@@ -112,18 +119,27 @@
     const message = event.detail && event.detail.message;
     if (typeof message !== "string" || !message) return;
 
-    const notifications = getNotifications();
-    notifications.unshift({
+    const notification = {
       message: message,
       createdAt: new Date().toISOString(),
       read: false
-    });
+    };
+    if (typeof event.detail.recipient === "string") {
+      notification.recipient = event.detail.recipient;
+    }
+
+    const notifications = getNotifications();
+    notifications.unshift(notification);
     saveNotifications(notifications);
     renderNotifications();
   });
 
+  window.addEventListener("settleupDataChanged", renderNotifications);
+
   window.addEventListener("storage", function (event) {
-    if (event.key === storageKey) renderNotifications();
+    if (event.key === storageKey || event.key === "settleupCurrentUser") {
+      renderNotifications();
+    }
   });
 
   renderNotifications();
