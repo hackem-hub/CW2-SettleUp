@@ -13,6 +13,14 @@ function getExpenses() {
   return JSON.parse(localStorage.getItem(expenseStorageKey) || "[]");
 }
 
+function getRemainingSettlementPence(settlement) {
+  return Math.max(
+    0,
+    (Number(settlement.amountPence) || 0) -
+      (Number(settlement.coveredPence) || 0)
+  );
+}
+
 function getSelectedGroup() {
   return getGroups().find(function (group) {
     return group.name === groupSelect.value;
@@ -91,32 +99,196 @@ function renderExpenses() {
       })
       .join(", ");
 
+    const settlements = Array.isArray(expense.settlements)
+      ? expense.settlements
+      : [];
+    const outstandingSettlements = settlements.filter(function (settlement) {
+      return getRemainingSettlementPence(settlement) > 0;
+    });
+
     const result = document.createElement("p");
     result.className = "mb-2";
-    result.textContent = expense.settlements.length
-      ? expense.settlements.map(function (settlement) {
-          return settlement.from + " owes " + settlement.to + " £" +
-            (settlement.amountPence / 100).toFixed(2);
+    result.textContent = settlements.length
+      ? settlements.map(function (settlement) {
+          const remainingPence = getRemainingSettlementPence(settlement);
+          const coveredPence = Number(settlement.coveredPence) || 0;
+          const settlementText = expense.settled
+            ? settlement.from + " paid " + settlement.to + " £" +
+              (settlement.amountPence / 100).toFixed(2)
+            : remainingPence > 0
+              ? settlement.from + " owes " + settlement.to + " £" +
+                (remainingPence / 100).toFixed(2)
+              : settlement.from + "'s debt to " + settlement.to +
+                " was covered";
+
+          return settlementText + (coveredPence > 0 && remainingPence > 0
+            ? " (£" + (coveredPence / 100).toFixed(2) + " covered)"
+            : "");
         }).join("; ")
       : "Everyone has paid their equal share.";
 
-    const deleteButton = document.createElement("button");
-    deleteButton.type = "button";
-    deleteButton.className = "btn btn-outline-danger btn-sm";
-    deleteButton.textContent = "Settled";
+    const actions = document.createElement("div");
+    actions.className = "d-flex gap-2";
 
-    deleteButton.addEventListener("click", function () {
+    const viewButton = document.createElement("button");
+    viewButton.type = "button";
+    viewButton.className = "btn btn-outline-primary btn-sm";
+    viewButton.textContent = "View";
+    viewButton.addEventListener("click", function () {
+      showExpenseDetails(expense);
+    });
+
+    const settleButton = document.createElement("button");
+    settleButton.type = "button";
+    settleButton.className = expense.settled || !outstandingSettlements.length
+      ? "btn btn-outline-secondary btn-sm"
+      : "btn btn-outline-success btn-sm";
+    settleButton.textContent = expense.settled
+      ? "Settled"
+      : outstandingSettlements.length
+        ? "Mark settled"
+        : settlements.length
+          ? "Covered by cover-up"
+          : "No balance due";
+    settleButton.disabled = expense.settled || !outstandingSettlements.length;
+    settleButton.addEventListener("click", function () {
       const expenses = getExpenses();
-      expenses.splice(index, 1);
+      const savedExpense = expense.id
+        ? expenses.find(function (item) {
+            return item.id === expense.id;
+          })
+        : expenses[index];
+
+      if (!savedExpense || savedExpense.settled) return;
+
+      savedExpense.settled = true;
+      savedExpense.settledAt = new Date().toISOString();
       localStorage.setItem(expenseStorageKey, JSON.stringify(expenses));
 
       renderExpenses();
       window.dispatchEvent(new Event("settleupDataChanged"));
     });
 
-    item.append(heading, paid, result, deleteButton);
+    if (expense.settledAt) {
+      const settledAt = new Date(expense.settledAt);
+      const status = document.createElement("small");
+      status.className = "d-block text-success mb-2";
+      status.textContent = "Settled" +
+        (Number.isNaN(settledAt.getTime())
+          ? ""
+          : " on " + settledAt.toLocaleDateString("en-GB"));
+      item.append(heading, paid, result, status);
+    } else {
+      item.append(heading, paid, result);
+    }
+
+    actions.append(viewButton, settleButton);
+    item.appendChild(actions);
     expensesList.appendChild(item);
   });
+}
+
+function showExpenseDetails(expense) {
+  const body = document.getElementById("expenseDetailsBody");
+  body.replaceChildren();
+  const settlements = Array.isArray(expense.settlements)
+    ? expense.settlements
+    : [];
+  const outstandingSettlements = settlements.filter(function (settlement) {
+    return getRemainingSettlementPence(settlement) > 0;
+  });
+
+  const addDetail = function (label, value) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "mb-2";
+
+    const heading = document.createElement("strong");
+    heading.textContent = label + ": ";
+    paragraph.append(heading, document.createTextNode(value));
+    body.appendChild(paragraph);
+  };
+
+  const formatMoney = function (amountPence) {
+    return "£" + (Number(amountPence) / 100).toFixed(2);
+  };
+
+  addDetail("Group", expense.groupName);
+  addDetail("Total", formatMoney(expense.totalPence));
+
+  const createdAt = expense.createdAt ? new Date(expense.createdAt) : null;
+  addDetail(
+    "Added",
+    createdAt && !Number.isNaN(createdAt.getTime())
+      ? createdAt.toLocaleString("en-GB", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        })
+      : "Date not available"
+  );
+  addDetail(
+    "Status",
+    expense.settled
+      ? "Settled"
+      : outstandingSettlements.length
+        ? "Outstanding"
+        : settlements.length
+          ? "Covered by cover-up"
+          : "No balance due"
+  );
+
+  const addList = function (title, entries, emptyText) {
+    const sectionTitle = document.createElement("h3");
+    sectionTitle.className = "h6 mt-3";
+    sectionTitle.textContent = title;
+
+    const list = document.createElement("ul");
+    list.className = "mb-3";
+    if (entries.length === 0) {
+      const empty = document.createElement("li");
+      empty.textContent = emptyText;
+      list.appendChild(empty);
+    } else {
+      entries.forEach(function (entry) {
+        const row = document.createElement("li");
+        row.textContent = entry;
+        list.appendChild(row);
+      });
+    }
+
+    body.append(sectionTitle, list);
+  };
+
+  addList(
+    "Paid by",
+    (Array.isArray(expense.paidBy) ? expense.paidBy : []).map(function (payment) {
+      return payment.member + " paid " + formatMoney(payment.amountPence);
+    }),
+    "No payer details saved."
+  );
+  addList(
+    "Equal shares",
+    (Array.isArray(expense.shares) ? expense.shares : []).map(function (share) {
+      return share.member + " owes " + formatMoney(share.amountPence);
+    }),
+    "Per-person shares are not available for this older expense."
+  );
+  addList(
+    "Settlement breakdown",
+    settlements.map(function (settlement) {
+        const remainingPence = getRemainingSettlementPence(settlement);
+        const coveredPence = Number(settlement.coveredPence) || 0;
+        return settlement.from + " owes " + settlement.to + " " +
+          formatMoney(remainingPence) +
+          (coveredPence > 0
+            ? " (" + formatMoney(coveredPence) + " covered)"
+            : "");
+      }),
+    "Everyone paid their equal share."
+  );
+
+  bootstrap.Modal
+    .getOrCreateInstance(document.getElementById("expenseDetailsModal"))
+    .show();
 }
 
 
@@ -169,10 +341,15 @@ expenseForm.addEventListener("submit", function (event) {
   const extraPennies = totalPence % members.length;
 
   const balances = new Map();
+  const shares = members.map(function (member, index) {
+    return {
+      member: member,
+      amountPence: baseShare + (index < extraPennies ? 1 : 0)
+    };
+  });
 
-  members.forEach(function (member, index) {
-    const share = baseShare + (index < extraPennies ? 1 : 0);
-    balances.set(member, -share);
+  shares.forEach(function (share) {
+    balances.set(share.member, -share.amountPence);
   });
 
   paidBy.forEach(function (payment) {
@@ -201,6 +378,7 @@ expenseForm.addEventListener("submit", function (event) {
     );
 
     settlements.push({
+      id: Date.now().toString() + "-" + Math.random().toString(36).slice(2),
       from: debtors[debtorIndex].member,
       to: creditors[creditorIndex].member,
       amountPence: amount
@@ -215,9 +393,11 @@ expenseForm.addEventListener("submit", function (event) {
 
   const expenses = getExpenses();
   expenses.push({
+    id: Date.now().toString() + "-" + Math.random().toString(36).slice(2),
     description: document.getElementById("expenseName").value.trim(),
     groupName: group.name,
     totalPence: totalPence,
+    shares: shares,
     paidBy: paidBy,
     settlements: settlements,
     createdAt: new Date().toISOString()
@@ -225,6 +405,10 @@ expenseForm.addEventListener("submit", function (event) {
 
   localStorage.setItem(expenseStorageKey, JSON.stringify(expenses));
   renderExpenses();
+  window.addEventListener("settleupDataChanged", renderExpenses);
+  window.addEventListener("storage", function (event) {
+    if (!event.key || event.key === expenseStorageKey) renderExpenses();
+  });
   window.dispatchEvent(new CustomEvent("settleupNotification", {
     detail: {
       message: 'Expense added: "' +
