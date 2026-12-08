@@ -403,6 +403,34 @@ function renderExpenses() {
       window.dispatchEvent(new Event("settleupDataChanged"));
     });
 
+    let deleteButton = null;
+    if (expense.settled) {
+      deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "btn btn-outline-danger btn-sm";
+      deleteButton.textContent = "Delete";
+      deleteButton.addEventListener("click", function () {
+        if (!window.confirm(
+          'Delete "' + expense.description + '" permanently?'
+        )) {
+          return;
+        }
+
+        const expenses = getExpenses();
+        const savedIndex = expense.id
+          ? expenses.findIndex(function (item) {
+              return item.id === expense.id;
+            })
+          : index;
+        if (savedIndex < 0 || !expenses[savedIndex]) return;
+
+        expenses.splice(savedIndex, 1);
+        localStorage.setItem(expenseStorageKey, JSON.stringify(expenses));
+        renderExpenses();
+        window.dispatchEvent(new Event("settleupDataChanged"));
+      });
+    }
+
     if (expense.settledAt) {
       const settledAt = new Date(expense.settledAt);
       const status = document.createElement("small");
@@ -417,6 +445,7 @@ function renderExpenses() {
     }
 
     actions.append(viewButton, settleButton);
+    if (deleteButton) actions.appendChild(deleteButton);
     item.appendChild(actions);
     expensesList.appendChild(item);
   });

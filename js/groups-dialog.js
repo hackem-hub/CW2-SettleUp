@@ -12,6 +12,73 @@ function saveGroups(groups) {
 
 }
 
+function showGroupDetails(group) {
+  const title = document.getElementById("groupDetailsTitle");
+  const body = document.getElementById("groupDetailsBody");
+  body.replaceChildren();
+  title.textContent = group.name + " details";
+
+  const addDetail = function (label, value) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "mb-2";
+
+    const heading = document.createElement("strong");
+    heading.textContent = label + ": ";
+    paragraph.append(heading, document.createTextNode(value));
+    body.appendChild(paragraph);
+  };
+
+  const createdAt = group.createdAt
+    ? new Date(group.createdAt)
+    : Number(group.id)
+      ? new Date(Number(group.id))
+      : null;
+  addDetail("Description", group.description || "No description");
+  addDetail(
+    "Created",
+    createdAt && !Number.isNaN(createdAt.getTime())
+      ? createdAt.toLocaleString("en-GB", {
+          dateStyle: "medium",
+          timeStyle: "short"
+        })
+      : "Date not available"
+  );
+  addDetail(
+    "Members",
+    Array.isArray(group.members) && group.members.length
+      ? group.members.join(", ")
+      : "No members added"
+  );
+
+  const expenses = JSON.parse(localStorage.getItem("settleupExpenses") || "[]")
+    .filter(function (expense) {
+      return expense.groupName === group.name;
+    });
+  const expensesHeading = document.createElement("h3");
+  expensesHeading.className = "h6 mt-3";
+  expensesHeading.textContent = "Expenses";
+
+  const expensesList = document.createElement("ul");
+  expensesList.className = "mb-0";
+  if (expenses.length === 0) {
+    const empty = document.createElement("li");
+    empty.textContent = "No expenses in this group yet.";
+    expensesList.appendChild(empty);
+  } else {
+    expenses.forEach(function (expense) {
+      const item = document.createElement("li");
+      item.textContent = expense.description + " — £" +
+        (Number(expense.totalPence) / 100).toFixed(2);
+      expensesList.appendChild(item);
+    });
+  }
+  body.append(expensesHeading, expensesList);
+
+  bootstrap.Modal
+    .getOrCreateInstance(document.getElementById("groupDetailsModal"))
+    .show();
+}
+
 // refresh every time there is change in group name 
 
 function refreshGroupOptions() {
@@ -61,6 +128,9 @@ function createGroupRow(group) {
   viewButton.type = "button";
   viewButton.className = "btn btn-outline-primary btn-sm";
   viewButton.textContent = "View";
+  viewButton.addEventListener("click", function () {
+    showGroupDetails(group);
+  });
 
   const deleteButton = document.createElement("button");
   deleteButton.type = "button";
@@ -111,12 +181,14 @@ groupForm.addEventListener("submit", function (event) {
     });
 
   const groups = loadGroups();
+  const createdAt = new Date().toISOString();
 
   groups.push({
     id: Date.now().toString(),
     name: name,
     description: description,
-    members: members
+    members: members,
+    createdAt: createdAt
   });
 
   saveGroups(groups);
