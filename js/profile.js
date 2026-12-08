@@ -2,10 +2,21 @@ const profileKey = "settleupCurrentUser";
 const profileModal = document.getElementById("profileModal");
 const profileName = document.getElementById("profileName");
 const currentUserName = document.getElementById("currentUserName");
+const welcomeModalElement = document.getElementById("welcomeModal");
+const welcomeUserName = document.getElementById("welcomeUserName");
+let shouldShowWelcome = false;
 
 function showProfileModal() {
   bootstrap.Modal.getOrCreateInstance(profileModal).show();
 }
+
+profileModal.addEventListener("hidden.bs.modal", function () {
+  if (!shouldShowWelcome) return;
+
+  shouldShowWelcome = false;
+  welcomeUserName.textContent = localStorage.getItem(profileKey) || "";
+  bootstrap.Modal.getOrCreateInstance(welcomeModalElement).show();
+});
 
 const savedName = localStorage.getItem(profileKey);
 
@@ -24,6 +35,8 @@ document.getElementById("profileForm").addEventListener("submit", function (even
   localStorage.setItem(profileKey, name);
   currentUserName.textContent = name;
   window.dispatchEvent(new Event("settleupDataChanged"));
+  shouldShowWelcome = true;
+  document.activeElement.blur();
   bootstrap.Modal.getOrCreateInstance(profileModal).hide();
 });
 
