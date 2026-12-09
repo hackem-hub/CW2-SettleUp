@@ -41,10 +41,6 @@
         <span class="header-plus" aria-hidden="true">+</span>
         <span>Add expense</span>
       </button>
-      <button type="button" class="btn header-activity" data-page="activity"
-              aria-pressed="false">
-        Activity
-      </button>
       <div class="notifications-wrapper">
         <button type="button" class="btn header-notifications"
                 id="notificationsButton" aria-label="Notifications"
@@ -93,7 +89,13 @@
 			<div class="left"><button type="button" class="btn btn-light text-start" id="triggermodal" ><img src ="../images/add-expense.png" alt="" width="20" height="20"><span> Add Expense</span></button></div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="all-expenses"><img src ="../images/all-expenses.png" alt="" width="20" height="20"><span> All Expenses</span></button></div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="balances" aria-pressed="false"><img src ="../images/balances.png" alt="" width="20" height="20"><span> Balances</span></button></div>
-			<div class="left"><button type="button" class="btn btn-light text-start" data-page="installments" aria-pressed="false"><span aria-hidden="true">⌁</span><span> Installments</span></button></div>
+			<div class="left"><button type="button" class="btn btn-light text-start" data-page="installments" aria-pressed="false"><span aria-hidden="true"><img src="../images/installment-icon.svg" width="20" height="20"></span><span> Installments</span></button></div>
+      <div class="left">
+        <button type="button" class="btn btn-light text-start" data-page="activity"
+                aria-pressed="false">
+          <span aria-hidden="true"><img src="../images/activity.png" alt="" width="20" height="20"></span><span> Activity</span>
+        </button>
+      </div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="cover-up" aria-pressed="false"><span aria-hidden="true">↗</span><span> Cover-up</span><span class="badge text-bg-danger ms-auto" id="coverUpBadge" hidden></span></button></div>
 			
 		</nav>
