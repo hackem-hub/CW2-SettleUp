@@ -41,6 +41,10 @@
         <span class="header-plus" aria-hidden="true">+</span>
         <span>Add expense</span>
       </button>
+      <button type="button" class="btn header-activity" data-page="activity"
+              aria-pressed="false">
+        Activity
+      </button>
       <div class="notifications-wrapper">
         <button type="button" class="btn header-notifications"
                 id="notificationsButton" aria-label="Notifications"
@@ -90,7 +94,6 @@
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="all-expenses"><img src ="../images/all-expenses.png" alt="" width="20" height="20"><span> All Expenses</span></button></div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="balances" aria-pressed="false"><img src ="../images/balances.png" alt="" width="20" height="20"><span> Balances</span></button></div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="installments" aria-pressed="false"><span aria-hidden="true">⌁</span><span> Installments</span></button></div>
-			<div class="left"><button type="button" class="btn btn-light text-start" data-page="activity" aria-pressed="false"><img src ="../images/activity.png" alt="" width="20" height="20"><span> Activity</span></button></div>
 			<div class="left"><button type="button" class="btn btn-light text-start" data-page="cover-up" aria-pressed="false"><span aria-hidden="true">↗</span><span> Cover-up</span><span class="badge text-bg-danger ms-auto" id="coverUpBadge" hidden></span></button></div>
 			
 		</nav>
@@ -371,14 +374,18 @@
             <input type="number" class="form-control" id="expenseAmount"
                    min="0.01" step="0.01" placeholder="0.00" required>
           </div>
-
-          <div class="mb-3">
+ 
+          <div class="mb-3">git
             <label for="expenseGroup" class="form-label">Group</label>
-            <select class="form-select" id="expenseGroup" required>
-              <option value="" selected disabled>Choose a group</option>
-              <option value="flatmates">Flatmates</option>
-              <option value="trip">Trip</option>
-            </select>
+            <div class="input-group">
+              <select class="form-select" id="expenseGroup" required>
+                <option value="" selected disabled>Choose a group</option>
+              </select>
+              <button type="button" class="btn btn-outline-primary"
+                      id="createGroupFromExpense">
+                + Add group
+              </button>
+            </div>
           </div>
 		  
 		<div class="expense-section-heading">
@@ -401,7 +408,7 @@
         </div>
 
         <div class="modal-footer expense-modal-footer">
-          <button type="button" class="btn btn-secondary"
+          <button type="button" class="btn btn-secondary"git 
                   data-bs-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary">Save expense</button>
         </div>
@@ -504,26 +511,6 @@
           <button type="submit" class="btn btn-primary">Continue</button>
         </div>
       </form>
-    </div>
-  </div>
-</div>
-
-<div class="modal fade" id="welcomeModal" tabindex="-1"
-     aria-labelledby="welcomeModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="welcomeModalLabel">Welcome to SettleUp</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        Welcome, <span id="welcomeUserName"></span>! Your dashboard is ready.
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary"
-                data-bs-dismiss="modal">Continue</button>
-      </div>
     </div>
   </div>
 </div>

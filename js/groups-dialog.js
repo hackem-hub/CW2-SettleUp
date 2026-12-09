@@ -96,6 +96,7 @@ function refreshGroupOptions() {
     option.textContent = group.name;
     groupSelect.appendChild(option);
   });
+
 }
 
 function createGroupRow(group) {
@@ -198,9 +199,21 @@ groupForm.addEventListener("submit", function (event) {
   renderGroups();
   groupForm.reset();
 
-  bootstrap.Modal
-    .getOrCreateInstance(document.getElementById("groupModal"))
-    .hide();
+  const groupModal = document.getElementById("groupModal");
+
+  const expenseModal = document.getElementById("expenseModal");
+  const expenseGroup = document.getElementById("expenseGroup");
+  expenseGroup.value = name;
+
+  bootstrap.Modal.getOrCreateInstance(groupModal).hide();
+});
+
+document.getElementById("groupModal").addEventListener("hidden.bs.modal", function () {
+  const expenseModalElement = document.getElementById("expenseModal");
+  if (expenseModalElement.dataset.returnToExpense === "true") {
+    expenseModalElement.dataset.returnToExpense = "false";
+    bootstrap.Modal.getOrCreateInstance(expenseModalElement).show();
+  }
 });
 
 // Restore saved groups when the page loads

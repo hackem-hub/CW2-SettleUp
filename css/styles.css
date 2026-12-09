@@ -357,7 +357,8 @@
 
 .header-add-expense,
 .header-notifications,
-.header-profile-button {
+.header-profile-button,
+.header-activity {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -396,11 +397,18 @@
 }
 
 .header-notifications,
-.header-profile-button {
+.header-profile-button,
+.header-activity {
   padding: 0.5rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.07);
   color: rgba(255, 255, 255, 0.9);
+}
+
+.header-activity.btn-primary {
+  border-color: #b9efd0;
+  background: #c8f4d8;
+  color: #124434;
 }
 
 .notifications-wrapper {

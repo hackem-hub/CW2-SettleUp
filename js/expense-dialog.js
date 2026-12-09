@@ -261,6 +261,40 @@ function getSelectedGroup() {
   });
 }
 
+function refreshExpenseGroupOptions(preferredGroupName) {
+  if (!groupSelect) return;
+
+  const selectedGroupName = preferredGroupName || groupSelect.value;
+  const placeholder = groupSelect.querySelector("option[value='']");
+  const refreshedPlaceholder = placeholder ||
+    new Option("Choose a group", "");
+  refreshedPlaceholder.disabled = true;
+  refreshedPlaceholder.selected = true;
+  groupSelect.replaceChildren(refreshedPlaceholder);
+
+  getGroups()
+    .slice()
+    .sort(function (first, second) {
+      return first.name.localeCompare(second.name);
+    })
+    .forEach(function (group) {
+      groupSelect.add(new Option(group.name, group.name));
+    });
+
+  if (selectedGroupName &&
+      getGroups().some(function (group) {
+        return group.name === selectedGroupName;
+      })) {
+    groupSelect.value = selectedGroupName;
+  } else {
+    groupSelect.value = "";
+  }
+
+  payerRows.replaceChildren();
+  message.textContent = "";
+  if (groupSelect.value) addPayerRow();
+}
+
 function addPayerRow() {
   const group = getSelectedGroup();
 
@@ -559,6 +593,19 @@ groupSelect.addEventListener("change", function () {
   payerRows.replaceChildren();
   message.textContent = "";
   addPayerRow();
+});
+
+document.getElementById("createGroupFromExpense").addEventListener("click", function () {
+  const expenseModalElement = document.getElementById("expenseModal");
+  expenseModalElement.dataset.returnToExpense = "true";
+  bootstrap.Modal.getOrCreateInstance(expenseModalElement).hide();
+  bootstrap.Modal
+    .getOrCreateInstance(document.getElementById("groupModal"))
+    .show();
+});
+
+document.getElementById("expenseModal").addEventListener("shown.bs.modal", function () {
+  refreshExpenseGroupOptions();
 });
 
 document.getElementById("addPayerRow").addEventListener("click", addPayerRow);

@@ -1,4 +1,4 @@
-const buttons = document.querySelectorAll(".sidebar [data-page]");
+const buttons = document.querySelectorAll("[data-page]");
 const pages = document.querySelectorAll(".page");
 
 buttons.forEach(function (button) {
